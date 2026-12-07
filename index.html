@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Portal Ujian</title>
+    <style>
+        body { 
+            background: #0f0f13; 
+            color: white; 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            margin: 0; 
+            flex-direction: column; 
+            padding: 20px; 
+            box-sizing: border-box; 
+        }
+        .glass-panel { 
+            background: rgba(255, 255, 255, 0.08); 
+            backdrop-filter: blur(20px); 
+            -webkit-backdrop-filter: blur(20px); 
+            border: 1px solid rgba(255, 255, 255, 0.15); 
+            padding: 30px; 
+            border-radius: 24px; 
+            width: 100%; 
+            max-width: 400px; 
+            text-align: center;
+            box-shadow: 0 8px 32px 0 rgba(0,0,0,0.4);
+        }
+        input { 
+            width: 100%; 
+            padding: 16px; 
+            margin: 15px 0; 
+            border-radius: 12px; 
+            border: 1px solid rgba(255,255,255,0.1); 
+            background: rgba(0,0,0,0.4); 
+            color: white; 
+            font-size: 16px; 
+            box-sizing: border-box; 
+            outline: none;
+        }
+        input:focus { border-color: #ff3d00; }
+        button { 
+            width: 100%; 
+            padding: 16px; 
+            border-radius: 12px; 
+            border: none; 
+            background: linear-gradient(135deg, #ff3d00, #ff8a00); 
+            color: white; 
+            font-size: 18px; 
+            font-weight: bold; 
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        button:active { transform: scale(0.98); }
+        h1 { font-size: 26px; margin-bottom: 5px; font-weight: 800; }
+        p { color: #aaa; font-size: 14px; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+    <div class="glass-panel">
+        <h1>Portal Ujian</h1>
+        <p>Masukkan link bit.ly / URL ujian di sini</p>
+        <input type="text" id="linkUjian" placeholder="https://bit.ly/..." autocomplete="off">
+        <button onclick="masukUjian()">Mulai Ujian</button>
+    </div>
+
+    <script>
+        function masukUjian() {
+            const url = document.getElementById('linkUjian').value;
+            if(!url) return alert('Masukin link dulu, jerts!');
+            
+            // Arahkan ke halaman web ujian asli di tab yang sama (Tanpa buka tab baru)
+            window.location.href = url;
+        }
+
+        // =======================================================
+        // LOGIKA BYPASS & BUBLE AI (AKTIF SETELAH MASUK URL UJIAN)
+        // =======================================================
+        // Kita cek apakah halaman ini BUKAN halaman portal kita sendiri
+        if (!window.location.href.includes('github.io') && !document.getElementById('linkUjian')) {
+            
+            // Kasih delay dikit biar web ujiannya ke-load sempurna dulu
+            setTimeout(() => {
+                injectBypass();
+            }, 1500);
+        }
+
+        function injectBypass() {
+            if (document.getElementById('tiki-wrap')) return;
+
+            // 1. BYPASS ANTI-TAB & ANTI-COPY
+            document.hasFocus = function() { return true; };
+            Object.defineProperty(document, 'hidden', { get: function() { return false; } });
+            Object.defineProperty(document, 'visibilityState', { get: function() { return 'visible'; } });
+            
+            // Buka blokir Copy
+            document.oncontextmenu = null; 
+            document.onselectstart = null;
+            document.oncopy = null;
+            document.oncut = null;
+            
+            const st = document.createElement('style');
+            st.innerHTML = `* { -webkit-user-select: text !important; user-select: text !important; -webkit-touch-callout: none !important; }`;
+            document.head.appendChild(st);
+
+            // 2. UI BUBLE LIQUID GLASS
+            const css = `
+                #tiki-wrap { display: none; position: fixed; top: 100px; left: 20px; z-index: 2147483647; font-family: sans-serif; }
+                #tiki-bubble { width: 56px; height: 56px; border-radius: 50%; background: rgba(255,255,255,0.15); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.3); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: bold; font-size: 18px; cursor: grab; touch-action: none; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+                #tiki-panel { display: none; width: 300px; margin-top: 12px; background: rgba(20,20,20,0.75); backdrop-filter: blur(24px); border-radius: 20px; padding: 16px; color: #eee; max-height: 65vh; flex-direction: column; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 8px 32px rgba(0,0,0,0.5); }
+                #tiki-panel textarea { width: 100%; height: 60px; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; color: #fff; padding: 10px; font-size: 13px; box-sizing: border-box; outline: none; }
+                #tiki-panel textarea:focus { border-color: #ff3d00; }
+                #tiki-send { width: 100%; margin-top: 8px; padding: 12px; background: #ff3d00; color: #fff; border: none; border-radius: 12px; font-weight: bold; cursor: pointer; }
+                #tiki-answer { margin-top: 12px; font-size: 12px; line-height: 1.5; color: #9ee; display: none; white-space: pre-wrap; overflow-y: auto; max-height: 25vh; }
+                #tiki-ghost { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 2147483646; display: block; }
+            `;
+            const styleEl = document.createElement('style');
+            styleEl.innerHTML = css;
+            document.head.appendChild(styleEl);
+
+            const wrapper = document.createElement('div');
+            wrapper.id = 'tiki-wrap';
+            wrapper.innerHTML = `
+                <div id="tiki-bubble">AI</div>
+                <div id="tiki-panel">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                        <span style="font-weight:bold; color:#ff3d00; font-size:13px;">TIKI AI (Gratis)</span>
+                        <span id="tiki-close" style="cursor:pointer; font-size:14px; padding:0 5px;">✖</span>
+                    </div>
+                    <textarea id="tiki-input" placeholder="Paste soal di sini..."></textarea>
+                    <button id="tiki-send">Tanya AI</button>
+                    <div id="tiki-answer"></div>
+                </div>
+            `;
+            document.body.appendChild(wrapper);
+
+            const ghost = document.createElement('div');
+            ghost.id = 'tiki-ghost';
+            document.body.appendChild(ghost);
+
+            const bubble = document.getElementById('tiki-bubble');
+            const panel = document.getElementById('tiki-panel');
+            
+            var isDragging = false;
+            var startX = 0, startY = 0, initialX = 0, initialY = 0, lastTap = 0;
+            var ghostTap = 0;
+
+            // Geser Buble
+            const dragStart = (e) => {
+                startX = e.type === 'touchstart' ? e.touches[0].clientX : e.clientX;
+                startY = e.type === 'touchstart' ? e.touches[0].clientY : e.clientY;
+                initialX = wrapper.offsetLeft; initialY = wrapper.offsetTop;
+                isDragging = true;
+            };
+            const dragMove = (e) => {
+                if (!isDragging) return;
+                var cx = e.type === 'touchmove' ? e.touches[0].clientX : e.clientX;
+                var cy = e.type === 'touchmove' ? e.touches[0].clientY : e.clientY;
+                wrapper.style.left = (initialX + (cx - startX)) + 'px';
+                wrapper.style.top = (initialY + (cy - startY)) + 'px';
+            };
+            const dragEnd = () => { isDragging = false; };
+
+            bubble.addEventListener('mousedown', dragStart);
+            document.addEventListener('mousemove', dragMove);
+            document.addEventListener('mouseup', dragEnd);
+            bubble.addEventListener('touchstart', dragStart, {passive: true});
+            document.addEventListener('touchmove', dragMove, {passive: true});
+            document.addEventListener('touchend', dragEnd);
+
+            // Logika Sembunyi/Muncul (Ketuk 2x)
+            bubble.addEventListener('click', () => {
+                const now = Date.now();
+                if (now - lastTap < 300 && now - lastTap > 0) {
+                    wrapper.style.display = 'none'; ghost.style.display = 'block'; 
+                } else {
+                    panel.style.display = panel.style.display === 'flex' ? 'none' : 'flex';
+                }
+                lastTap = now;
+            });
+
+            ghost.addEventListener('click', () => {
+                const now = Date.now();
+                if (now - ghostTap < 300) {
+                    wrapper.style.display = 'block'; ghost.style.display = 'none'; ghostTap = 0;
+                } else { ghostTap = now; }
+            });
+
+            document.getElementById('tiki-close').onclick = () => { panel.style.display = 'none'; };
+
+            // 3. TOMBOL TANYA AI (PAKE API GRATISAN POLLINATIONS)
+            document.getElementById('tiki-send').onclick = async () => {
+                const q = document.getElementById('tiki-input').value;
+                const aBox = document.getElementById('tiki-answer');
+                if(!q) return;
+                
+                aBox.style.display = 'block'; 
+                aBox.innerText = 'Mikir...';
+                
+                try {
+                    const prompt = encodeURIComponent("Jawab soal ujian berikut dengan singkat, padat, dan langsung jawabannya: " + q);
+                    const res = await fetch('https://text.pollinations.ai/' + prompt);
+                    const text = await res.text();
+                    
+                    if (text) {
+                        aBox.innerText = text;
+                    } else {
+                        aBox.innerText = "Gagal dapet respon.";
+                    }
+                } catch(err) {
+                    aBox.innerText = 'Error Jaringan: ' + err.message;
+                }
+            };
+        }
+    </script>
+</body>
+</html>
